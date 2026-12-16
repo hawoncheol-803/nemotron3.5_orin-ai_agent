@@ -75,12 +75,21 @@ cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES="87" && \
 cmake --build build --config Release -j\$(nproc)
 ```
 
-- **2단계: 모델 다운로드 및 첫 실행 (최초 1회만 수행)**
+- **2단계: Nemotron 3.5 모델 다운로드 및 첫 실행 (최초 1회만 수행)**
 ```bash
+cd ~/llama.cpp && \
 export PATH="HOME/.local/bin:PATH" && \
-hf download bartowski/Nemotron-Mini-4B-Instruct-GGUF --include "*Q4_K_M.gguf" --local-dir models && \
-./build/bin/llama-server -m models/*Q4_K_M.gguf -ngl 999 -c 4096 --port 5000 --host 0.0.0.0
+hf download nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB --include "*Q4_K_M.gguf" --local-dir models && \
+./build/bin/llama-server -m models/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf -ngl 24 -c 2048 --port 5000 --host 0.0.0.0
 ```
+
+- **3단계: 재부팅 후 다시 켤 때 (인터넷 없이 5초 만에 실행)**
+```bash
+cd ~/llama.cpp && \
+./build/bin/llama-server -m models/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf -ngl 24 -c 2048 --port 5000 --host 0.0.0.0
+```
+
+- **접속 방법:** 터미널에 `server is listening` 메시지가 뜨면 웹 브라우저 주소창에 `http://localhost:5000` 입력.
 
 - **3단계: 재부팅 후 다시 켤 때 (인터넷 없이 5초 만에 실행)**
 ```bash
