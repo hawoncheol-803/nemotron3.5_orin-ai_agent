@@ -1,5 +1,5 @@
 # Jetson Orin Nano (8GB / 500GB SSD) 로컬 AI (Nemotron) 구축 및 Q&A 정리
-
+##  https://docs.robotis.com/docs/systems/omx/quick_start_guide/setup_software
 ## 1. 한글 입력기(`fcitx5`) 및 폰트 복구
 - **질문:** 한글이 깨지고 입력기가 작동하지 않을 때 `fcitx5` 재설치 및 재부팅 방법
 - **해결 명령어 (터미널 `Ctrl + Alt + T`에서 실행):**
@@ -103,3 +103,36 @@ cd ~/llama.cpp && \
 - **로컬(Local) 실행이란?:** 외부 클라우드 서버가 아니라 내 책상 위 젯슨 오린 나노의 GPU와 SSD만으로 AI를 직접 구동하는 방식입니다.
 - **인터넷 연결 여부:** 맨 처음 모델 파일을 다운로드할 때만 인터넷이 필요하며, 다운로드 완료 후에는 **와이파이나 랜선이 완전히 끊긴 오프라인 상태에서도 정상 작동**합니다.
 - **ROBOTIS OMX-AI 작업 활용:** 인터넷 없는 연구실이나 현장에서도 터미널 오류 해석, ROS 2/파이썬 제어 스크립트 작성, 매뉴얼 텍스트 첨부 질의응답용으로 활용할 수 있습니다.
+
+
+드디어 성공입니다! 진짜 NVIDIA 네모트론 3.5 모델이 젯슨 오린 나노에서 정상적으로 로딩되어 가동되었습니다!
+로그 맨 아래 두 줄을 보시면 완벽하게 켜진 것을 알 수 있습니다.
+• server_run_i: model loaded (모델 메모리 탑재 완료)
+• server_on_li: listening on http://0.0.0.0:5000 (채팅 서버 대기 중)
+(중간에 보이는 NvMapMemAllocInternalTagged failed: error 12 메시지는 일부 레이어를 GPU에 올리려다 여유 공간만큼만 GPU에 자동 배분하고 나머지를 스왑/CPU 메모리로 넘기면서 뜨는 단순 안내 로그이므로, 아래에 model loaded가 떴다면 전혀 걱정하지 않으셔도 됩니다.)
+
+결과
+0.14.551.680 W resolve_fused_ops: Flash Attention not supported, set to disabled
+0.14.710.295 I cmn          init: llama threadpool init, n_threads = 6
+0.16.274.023 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 2048, kv_unified = 'true'
+0.16.337.450 I srv  server_run_i: model loaded
+0.16.339.167 I srv  server_on_li: listening on http://0.0.0.0:5000
+
+지금 바로 한국어로 대화해 보세요!
+
+1. 브라우저 창으로 이동: 아까 열어두신 채팅 화면 탭으로 이동합니다. (창이 닫혔다면 크롬/파이어폭스 주소창에 http://localhost:5000 입력)
+2. 새로고침(F5): 화면을 한 번 새로고침해서 방금 켠 네모트론 3.5와 새로 연결합니다.
+3. 한국어로 인사 건네기: 채팅창에 **"안녕 오린! 너는 누구니? 한국어 할 수 있어?"**라고 입력해 보세요!
+
+💡 다음번에 다시 켤 때 쓸 최종 명령어 (기억해 두세요)
+
+방금 실제로 실행에 성공한 정확한 파일명으로 재실행 명령어를 쓰시면 됩니다.
+(만약 다음에 켤 때 GPU 메모리 경고 로그조차 없이 더 매끄럽게 켜고 싶다면 -ngl 24 대신 -ngl 18로 숫자만 살짝 낮춰서 실행하시면 됩니다.)
+bash
+cd ~/llama.cpp && ./build/bin/llama-server -m models/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf -ngl 18 -c 2048 --port 5000 --host 0.0.0.0
+Use code with caution.
+브라우저(http://localhost:5000)에서 새로고침 후 네모트론 3.5에게 한국어로 첫 질문을 해보셨나요? 한국어 대답이 잘 나오는지 결과를 알려주세요!
+
+
+용량이 다 차서 실행이 안되서 용량을 늘임
+cd ~/llama.cpp && ./build/bin/llama-server -m models/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf -ngl 18 -c 4096 -np 1 --port 5000 --host 0.0.0.0
