@@ -63,28 +63,32 @@ sudo swapoff /swapfile && sudo fallocate -l 16G /swapfile && sudo chmod 600 /swa
 ---
 
 ## 6. `llama.cpp` GPU(CUDA) 빌드 및 Nemotron 실행 명령어
-- **1단계: 빌드 도구 설치 및 CUDA 최적화 빌드 (1회만 수행)**
+- **1단계: 빌드 도구 설치 및 CUDA 최적화 빌드 (최초 1회만 수행)**
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake git libcurl4-openssl-dev
-PART1="https://github"
-PART2=".com/ggml-org/llama.cpp"
+sudo apt update && sudo apt install -y build-essential cmake git libcurl4-openssl-dev && \
+pip install --break-system-packages -U huggingface-hub && \
+PART1="https://github" && \
+PART2=".com/ggml-org/llama.cpp" && \
 git clone "PART1{PART2}" && \
 cd llama.cpp && \
 cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES="87" && \
 cmake --build build --config Release -j\$(nproc)
 ```
-- **2단계: 빌드 완료(100%) 후 Nemotron 실행 명령어**
-```bash
-./build/bin/llama-server \
-  -hf nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF:Q4_K_M \
-  -ngl 999 \
-  -c 4096 \
-  --port 5000 \
-  --host 0.0.0.0
-```
-- **접속 방법:** 실행 후 웹 브라우저 주소창에 `http://localhost:5000` 입력.
 
----
+- **2단계: 모델 다운로드 및 첫 실행 (최초 1회만 수행)**
+```bash
+export PATH="HOME/.local/bin:PATH" && \
+hf download bartowski/Nemotron-Mini-4B-Instruct-GGUF --include "*Q4_K_M.gguf" --local-dir models && \
+./build/bin/llama-server -m models/*Q4_K_M.gguf -ngl 999 -c 4096 --port 5000 --host 0.0.0.0
+```
+
+- **3단계: 재부팅 후 다시 켤 때 (인터넷 없이 5초 만에 실행)**
+```bash
+cd ~/llama.cpp && \
+./build/bin/llama-server -m models/*Q4_K_M.gguf -ngl 999 -c 4096 --port 5000 --host 0.0.0.0
+```
+
+- **접속 방법:** 터미널에 `server is listening` 메시지가 뜨면 웹 브라우저 주소창에 `http://localhost:5000` 입력.
 
 ## 7. 로컬 AI(On-Device AI)와 OMX-AI 활용
 - **로컬(Local) 실행이란?:** 외부 클라우드 서버가 아니라 내 책상 위 젯슨 오린 나노의 GPU와 SSD만으로 AI를 직접 구동하는 방식입니다.
