@@ -1,4 +1,4 @@
-# Jetson Orin Nano (8GB / 500GB SSD) 로컬 AI (Nemotron) 구축 및 Q&A 정리
+# Jetson Orin Nano (8GB / 500GB SSD) 로컬 AI (Nemotron) 구축 및 Q&A 정리(제슨맘)
 ##  https://docs.robotis.com/docs/systems/omx/quick_start_guide/setup_software
 ## 1. 한글 입력기(`fcitx5`) 및 폰트 복구
 - **질문:** 한글이 깨지고 입력기가 작동하지 않을 때 `fcitx5` 재설치 및 재부팅 방법
